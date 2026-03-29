@@ -1,0 +1,23 @@
+name: Deploy to Hugging Face Spaces
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  sync-to-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Push to Hugging Face Space
+        run: |
+          git remote add hf_space https://manikadahal:$HF_TOKEN@huggingface.co/spaces/manikadahal/hello_django
+          git push hf_space main --force
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
