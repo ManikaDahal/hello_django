@@ -1,5 +1,5 @@
-# Use an official Python runtime as a parent image
-FROM python:3.10-slim
+# Use an official Python runtime as a parent image (Django 6.0 requires Python 3.12+)
+FROM python:3.12-slim
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -9,17 +9,15 @@ ENV PORT=7860
 # Set work directory
 WORKDIR /code
 
-# Install system dependencies
+# Install only runtime system dependencies (keep libpq-dev if using Postgres later)
 RUN apt-get update && apt-get install -y \
     libpq-dev \
-    gcc \
-    build-essential \
-    python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies
 COPY requirements.txt /code/
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
 # Copy project
 COPY . /code/
