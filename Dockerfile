@@ -14,19 +14,21 @@ RUN apt-get update && apt-get install -y \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install dependencies
-COPY requirements.txt /code/
+# Create a non-root user and switch to it early
+RUN useradd -m -u 1000 user
+
+# Install dependencies (still as root for pip install)
+COPY --chown=user:user requirements.txt /code/
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy project
-COPY . /code/
+# Copy project with correct ownership
+COPY --chown=user:user . /code/
 
-# Create a non-root user and switch to it
-RUN useradd -m -u 1000 user
+# Switch to the non-root user
 USER user
 
-# Collect static files
+# Collect static files (now has write permissions)
 RUN python manage.py collectstatic --noinput
 
 # Expose the port the app runs on
